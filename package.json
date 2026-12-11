@@ -1,14 +1,16 @@
 {
   "name": "bb-plugin-operator-inbox",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "type": "module",
   "license": "MIT",
   "files": [
     "app.tsx",
     "assets",
+    "cli.ts",
     "contract.ts",
     "dist",
     "LICENSE",
+    "manager.ts",
     "README.md",
     "server.ts"
   ],

@@ -100,12 +100,12 @@ describe("Operator Inbox backend", () => {
     await fixture.harness.lifecycle.dispose();
   });
 
-  it("registers no background, schedule, HTTP, CLI, or mention surfaces", async () => {
+  it("registers no background, schedule, HTTP, or mention surfaces, and only the operator-inbox CLI", async () => {
     const fixture = host();
     expect(fixture.harness.inspection.registrations.services).toEqual([]);
     expect(fixture.harness.inspection.registrations.schedules).toEqual([]);
     expect(fixture.harness.inspection.registrations.httpRoutes).toEqual([]);
-    expect(fixture.harness.inspection.registrations.cli).toBeNull();
+    expect(fixture.harness.inspection.registrations.cli).toEqual(expect.objectContaining({ name: "operator-inbox" }));
     expect(fixture.harness.inspection.registrations.mentionProviders).toEqual([]);
     await fixture.harness.lifecycle.dispose();
   });

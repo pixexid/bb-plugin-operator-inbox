@@ -11,5 +11,5 @@
     "allowSyntheticDefaultImports": true,
     "types": ["node", "vitest/globals"]
   },
-  "include": ["app.tsx", "contract.ts", "server.ts", "tests"]
+  "include": ["app.tsx", "cli.ts", "contract.ts", "manager.ts", "server.ts", "tests"]
 }
