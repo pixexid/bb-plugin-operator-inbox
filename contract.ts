@@ -21,6 +21,10 @@ export const operatorMessageSchema = z.object({
   replyText: text.nullable(),
   replyAcceptedAtMs: z.number().int().nonnegative().nullable(),
   replyDelivery: z.enum(["sent", "queued", "deferred"]).nullable(),
+  /** "manager" messages also wake Claude Duet when that is set up. */
+  recipient: z.enum(["operator", "manager"]),
+  replyBy: z.enum(["operator", "manager"]).nullable(),
+  wakeState: z.enum(["pending", "sent", "failed", "off"]).nullable(),
 }).strict();
 
 export const operatorMessagesInputSchema = z.object({

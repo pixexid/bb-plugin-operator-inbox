@@ -113,6 +113,50 @@ reply as `sent`, `queued`, or `deferred`; it does not prove the agent has read
 or acted on it. Inbox is a communication surface, not a task scheduler or an
 automatic approval executor.
 
+## Manager messages (Claude Duet)
+
+Agents get a second tool, `send_manager_message`, for questions the Manager
+should answer rather than you. The Manager is Claude in Claude Duet, acting as
+the coordinator of your bb agents. A Manager message is stored in Inbox like any
+other message, marked **To Manager**, so you can always see it and answer it
+yourself. When Claude Duet wake is set up, the plugin also starts a Claude
+scheduled task through its API trigger. That run reads the waiting messages
+through bb's MCP server and answers with `bb operator-inbox reply`, which
+delivers the reply to the sender thread as "Manager reply to Inbox message #N".
+
+How fast each direction is:
+
+- **bb to Claude:** the task starts within seconds of the message. Requests
+  that arrive within two minutes of a fire are folded into one more fire when
+  the two minutes are up (the endpoint allows 30 fires per hour per task).
+  Network errors, 429 and 5xx are retried up to three times; a refused token or
+  URL marks the messages **Claude wake failed** and leaves them for you.
+- **Claude to bb:** each reply is one MCP call, delivered at once.
+
+### Set up
+
+1. In bb, enable the **MCP server** plugin and sign in to bb connect, then run
+   `bb mcp status` and add the remote address as a custom connector in Claude.
+2. Create the Claude scheduled task that acts as Manager, add an **API**
+   trigger to it at claude.ai/code/routines and generate its token.
+3. In Settings → Plugins → Operator Inbox, turn on **Wake Claude Duet for
+   Manager messages**, paste the fire URL and the token.
+4. Check with `bb operator-inbox status`.
+
+### CLI
+
+```sh
+bb operator-inbox list [--manager] [--unanswered] [--archived] [--limit N] [--json]
+bb operator-inbox show <messageId> [--json]
+bb operator-inbox reply <messageId> <text…>   # once per message, as the Manager
+bb operator-inbox wake                        # retry failed wakes
+bb operator-inbox status [--json]             # never prints the token
+```
+
+The CLI has the same trust as any `bb` command on this machine: any agent or
+MCP client that can run `bb` can read Inbox and answer a message. Each message
+still accepts only one reply, from you or the Manager, whichever comes first.
+
 ## Security
 
 - BB plugins are full-trust server code; install only sources you trust.
@@ -120,8 +164,15 @@ automatic approval executor.
 - Agent-authored Markdown is treated as untrusted. Raw HTML is escaped, unsafe
   URL schemes are rejected, and Markdown images render as alt text instead of
   loading remote image beacons.
-- The plugin makes no automatic third-party network requests and has no webhooks,
-  background workers, schedules, watchers, or polling services.
+- The plugin makes no third-party network requests unless you turn on
+  **Wake Claude Duet for Manager messages**. Then, and only for messages sent
+  with `send_manager_message`, it POSTs to the Claude scheduled task fire URL
+  you entered (only `https://api.anthropic.com/v1/claude_code/routines/trig_…/fire`
+  is accepted), at most once every two minutes. It has no webhooks, inbound
+  routes, background workers, schedules, or polling services.
+- The scheduled task token is a secret setting: kept in a 0600 file by bb,
+  never stored in the database, sent to the app, or printed by the CLI. It can
+  only start that one Claude task.
 
 ## Data behavior
 
